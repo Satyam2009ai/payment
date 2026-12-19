@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final Payment Verification Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(17, 24, 39, 0.78);
+      --border: rgba(56, 189, 248, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.25), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(34, 211, 238, 0.18), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 52px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.08);
+    }
+
+    .brand h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #22d3ee, #818cf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--indigo), #06b6d4);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(34, 211, 238, 0.32);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Warnings */
+    .warn-banner {
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.84rem;
+    }
+
+    /* Student Form */
+    .student-box { max-width: 560px; margin: 12px auto 0; }
+    .form-title { font-size: 1.22rem; font-weight: 700; margin-bottom: 6px; }
+    .form-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 22px; }
+
+    .field { margin-bottom: 18px; position: relative; }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+
+    .input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    .dropdown-list {
+      position: absolute;
+      left: 0; right: 0; top: 100%;
+      margin-top: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: #0b1222;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 12px;
+      z-index: 60;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    }
+    .dropdown-item {
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+    .dropdown-item:hover { background: rgba(99, 102, 241, 0.24); }
+
+    .status-note {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(34, 211, 238, 0.42);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.55);
+      transition: all 0.2s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.16);
+    }
+    .dropzone .icon { font-size: 2rem; margin-bottom: 6px; }
+    .dropzone .file-name {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+      text-decoration: none;
+      font-size: 0.86rem;
+      padding: 9px 15px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 0.96rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--indigo), #06b6d4);
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.3);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 10px 30px rgba(34, 211, 238, 0.45); }
+
+    .btn-view {
+      background: rgba(34, 211, 238, 0.15);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+    .btn-view:hover { background: rgba(34, 211, 238, 0.28); }
+
+    .btn-dl {
+      background: rgba(129, 140, 248, 0.16);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+    .btn-dl:hover { background: rgba(129, 140, 248, 0.3); }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.3); }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 8px 13px;
+      font-size: 0.82rem;
+    }
+    .btn-ghost:hover { background: rgba(148, 163, 184, 0.22); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-paid { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-pending { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.32); }
+
+    /* Admin PIN */
+    .pin-box { max-width: 390px; margin: 28px auto; text-align: center; }
+    .pin-input { text-align: center; font-size: 1.35rem; letter-spacing: 0.35em; margin: 14px 0; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: rgba(34, 211, 238, 0.18);
+      color: #67e8f9;
+      border-color: rgba(34, 211, 238, 0.5);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.88rem;
+    }
+    th {
+      background: rgba(15, 23, 42, 0.94);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tr:hover td { background: rgba(99, 102, 241, 0.07); }
+    tr.row-verified td { background: rgba(16, 185, 129, 0.07); }
+
+    .student-name { font-weight: 700; color: #f8fafc; font-size: 0.94rem; }
+    .sub-time { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .verify-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.75);
+      user-select: none;
+    }
+    .verify-toggle.checked {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+    .verify-toggle input { accent-color: #10b981; width: 15px; height: 15px; cursor: pointer; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 920px;
+      height: 88vh;
+      background: #0f172a;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-sm { height: auto; max-width: 560px; }
+    .modal-header {
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      background: #111827;
+    }
+    .modal-body { flex: 1; background: #020617; }
+    .modal-body iframe { width: 100%; height: 100%; border: none; }
+    .modal-pad { padding: 18px; background: #0f172a; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 200;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .toast-ok { background: #065f46; color: #ecfdf5; border: 1px solid #10b981; }
+    .toast-err { background: #881337; color: #fff1f2; border: 1px solid #f43f5e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Final Payment Receipt Portal</h1>
+        <p>Student PDF Submission &amp; Cross-Verification Dashboard</p>
+      </div>
+      <div class="tabs">
+        <button id="tabStudent" class="tab-btn active" onclick="switchTab('student')">Student Upload</button>
+        <button id="tabAdmin" class="tab-btn" onclick="switchTab('admin')">Ma'am Verification Panel</button>
+      </div>
+    </div>
+
+    <!-- ==================== STUDENT PANEL ==================== -->
+    <div id="studentView" class="card student-box">
+      <div class="form-title">Submit Final Payment PDF</div>
+      <div class="form-sub">List se apna naam select karo aur payment receipt PDF upload karo.</div>
+
+      <div class="field">
+        <label for="studentSearch">1. Select Your Name</label>
+        <input id="studentSearch" class="input" type="text" placeholder="Naam ya Roll No type karke search karo..." autocomplete="off" />
+        <div id="dropdownList" class="dropdown-list hidden"></div>
+        <div id="selectedStatusNote" class="status-note hidden"></div>
+      </div>
+
+      <div class="field">
+        <label>2. Attach Payment Receipt (PDF Only, Max 10 MB)</label>
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('pdfInput').click()">
+          <div class="icon">&#128196;</div>
+          <div>Click karke PDF choose karo ya yahan drag-drop karo</div>
+          <div id="fileNameDisplay" class="file-name">Koi file select nahi hui</div>
+        </div>
+        <input id="pdfInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+      </div>
+
+      <button id="submitBtn" class="btn btn-primary" onclick="handleUpload()">Submit Payment Receipt</button>
+    </div>
+
+    <!-- ==================== MA'AM ADMIN PANEL ==================== -->
+    <div id="adminView" class="hidden">
+      <div id="pinGate" class="card pin-box">
+        <div class="form-title">Ma'am Verification Access</div>
+        <div class="form-sub">Student receipts view, download aur cross-verify karne ke liye PIN daalein.</div>
+        <input id="pinInput" class="input pin-input" type="password" placeholder="••••" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+        <button id="unlockBtn" class="btn btn-primary" onclick="unlockAdmin()">Unlock Dashboard</button>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div id="storageWarning" class="warn-banner hidden">
+          Temporary Local Mode active hai! Render server sleep hone par PDFs clear ho sakti hain — Render Environment Variables mein <strong>MONGODB_URI</strong> zaroor add karein.
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-val" id="statTotal">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Paid (Submitted)</div>
+            <div class="stat-val" id="statPaid" style="color:#34d399;">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-val" id="statPending" style="color:#fbbf24;">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Cross-Verified</div>
+            <div class="stat-val" id="statVerified" style="color:#38bdf8;">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input id="adminSearch" class="input" style="max-width:280px;" type="text" placeholder="Search name ya roll no..." oninput="renderAdminTable()" />
+            <div class="filter-group">
+              <button class="filter-pill active" onclick="setFilter('all', this)">All</button>
+              <button class="filter-pill" onclick="setFilter('paid', this)">Paid</button>
+              <button class="filter-pill" onclick="setFilter('pending', this)">Pending</button>
+              <button class="filter-pill" onclick="setFilter('unverified', this)">Paid (Not Verified)</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-ghost" onclick="refreshAdminData()">&#8635; Refresh</button>
+              <button class="btn btn-emerald" onclick="openImportModal()">+ Import 69 Names</button>
+              <button class="btn btn-ghost" onclick="exportCSV()">&#128229; Export Excel (CSV)</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:72px;">Roll / #</th>
+                  <th>Student Name</th>
+                  <th style="width:115px;">Status</th>
+                  <th style="width:340px;">View / Download &amp; Cross-Verify</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div id="pdfModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePdfModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <strong id="modalTitle" style="font-size:0.98rem;">Receipt Preview</strong>
+          <div id="modalSub" style="font-size:0.78rem; color:#94a3b8;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="modalVerifyBtn" class="btn btn-emerald" onclick="verifyFromModal()">&#10003; Mark Verified</button>
+          <a id="modalNewTab" class="btn btn-view" href="#" target="_blank" rel="noopener">New Tab &#8599;</a>
+          <a id="modalDownload" class="btn btn-dl" href="#" download>&#8681; Download PDF</a>
+          <button class="btn btn-ghost" onclick="closePdfModal()">&#10005; Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <iframe id="pdfFrame" src=""></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="importModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeImportModal()">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <strong>Bulk Import Students (Excel se Copy-Paste)</strong>
+        <button class="btn btn-ghost" onclick="closeImportModal()">&#10005;</button>
+      </div>
+      <div class="modal-pad">
+        <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:10px;">
+          Excel se apni 69 names ki column (ya <code>RollNo</code> + <code>Name</code> dono columns) copy karke yahan paste kar do (har line mein 1 student):
+        </p>
+        <textarea id="importText" rows="10" placeholder="1	Aarav Sharma&#10;2	Ananya Verma&#10;ya sirf naam per line..."></textarea>
+        <label style="display:flex; align-items:center; gap:8px; margin:12px 0; font-size:0.82rem; color:#cbd5e1; cursor:pointer;">
+          <input id="replaceAllCheck" type="checkbox" />
+          <span>Purani sample list hata kar sirf yeh nayi list rakho (Replace All)</span>
+        </label>
+        <button id="importSaveBtn" class="btn btn-primary" onclick="submitImport()">Save Student List</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let studentList = [];
+    let selectedStudent = null;
+    let selectedFile = null;
+    let adminToken = "";
+    let adminStudents = [];
+    let currentFilter = "all";
+    let activePreviewRoll = null;
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function showToast(msg, isError) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast " + (isError ? "toast-err" : "toast-ok");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4000);
+    }
+
+    function switchTab(mode) {
+      const isStudent = mode === "student";
+      document.getElementById("studentView").classList.toggle("hidden", !isStudent);
+      document.getElementById("adminView").classList.toggle("hidden", isStudent);
+      document.getElementById("tabStudent").classList.toggle("active", isStudent);
+      document.getElementById("tabAdmin").classList.toggle("active", !isStudent);
+      if (isStudent) loadStudentList();
+    }
+
+    // ==================== STUDENT PORTAL ====================
+    async function loadStudentList() {
+      const searchEl = document.getElementById("studentSearch");
+      searchEl.placeholder = "Students list load ho rahi hai...";
+      try {
+        const res = await fetch("/api/students");
+        const data = await res.json();
+        studentList = (data && data.students) || [];
+        searchEl.placeholder = studentList.length
+          ? "Naam ya Roll No search karo (" + studentList.length + " students)..."
+          : "Abhi koi student list import nahi hui hai.";
+      } catch {
+        showToast("Server se connect nahi ho paya.", true);
+      }
+    }
+
+    const searchInput = document.getElementById("studentSearch");
+    const dropdownEl = document.getElementById("dropdownList");
+
+    function renderDropdown(query) {
+      const q = (query || "").toLowerCase().trim();
+      const filtered = studentList.filter(s =>
+        s.name.toLowerCase().includes(q) || s.rollNo.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        dropdownEl.innerHTML = '<div class="dropdown-item" style="color:#94a3b8;">Koi matching student nahi mila</div>';
+      } else {
+        dropdownEl.innerHTML = filtered.map(s => {
+          const badge = s.status === "Paid"
+            ? '<span class="badge badge-paid">Paid</span>'
+            : '<span class="badge badge-pending">Pending</span>';
+          return '<div class="dropdown-item" data-roll="' + escapeHtml(s.rollNo) + '">' +
+            '<span><strong>' + escapeHtml(s.rollNo) + '.</strong> ' + escapeHtml(s.name) + '</span>' +
+            badge +
+          '</div>';
+        }).join("");
+
+        dropdownEl.querySelectorAll(".dropdown-item[data-roll]").forEach(item => {
+          item.addEventListener("click", () => selectStudent(item.getAttribute("data-roll")));
+        });
+      }
+      dropdownEl.classList.remove("hidden");
+    }
+
+    searchInput.addEventListener("focus", () => renderDropdown(searchInput.value));
+    searchInput.addEventListener("input", () => {
+      selectedStudent = null;
+      document.getElementById("selectedStatusNote").classList.add("hidden");
+      renderDropdown(searchInput.value);
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".field")) dropdownEl.classList.add("hidden");
+    });
+
+    function selectStudent(rollNo) {
+      const s = studentList.find(x => x.rollNo === rollNo);
+      if (!s) return;
+      selectedStudent = s;
+      searchInput.value = s.rollNo + " - " + s.name;
+      dropdownEl.classList.add("hidden");
+
+      const note = document.getElementById("selectedStatusNote");
+      if (s.status === "Paid") {
+        note.textContent = "Aapki receipt pehle submit ho chuki hai (" + s.submittedAt + "). Nayi PDF upload karne par purani replace ho jayegi.";
+        note.classList.remove("hidden");
+      } else {
+        note.classList.add("hidden");
+      }
+    }
+
+    // PDF Dropzone
+    const pdfInput = document.getElementById("pdfInput");
+    const dropzone = document.getElementById("dropzone");
+
+    function validateAndSetFile(file) {
+      if (!file) return;
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      if (!isPdf) return showToast("Sirf PDF file (.pdf) hi allow hai!", true);
+      if (file.size > 10 * 1024 * 1024) return showToast("File 10 MB se chhoti honi chahiye!", true);
+      selectedFile = file;
+      document.getElementById("fileNameDisplay").textContent = file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+    }
+
+    pdfInput.addEventListener("change", e => validateAndSetFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      validateAndSetFile(e.dataTransfer.files[0]);
+    });
+
+    async function handleUpload() {
+      if (!selectedStudent) return showToast("Pehle list se apna naam select karo!", true);
+      if (!selectedFile) return showToast("Payment receipt PDF attach karo!", true);
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading PDF... Please wait";
+
+      try {
+        const fd = new FormData();
+        fd.append("rollNo", selectedStudent.rollNo);
+        fd.append("receipt", selectedFile);
+
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json();
+
+        if (data && data.success) {
+          showToast(data.message, false);
+          selectedStudent.status = "Paid";
+          selectedStudent.submittedAt = data.submittedAt;
+          selectedFile = null;
+          pdfInput.value = "";
+          document.getElementById("fileNameDisplay").textContent = "Submitted successfully!";
+          selectStudent(selectedStudent.rollNo);
+        } else {
+          showToast((data && data.error) || "Upload fail ho gaya.", true);
+        }
+      } catch {
+        showToast("Network error during upload.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Submit Payment Receipt";
+      }
+    }
+
+    // ==================== MA'AM ADMIN DASHBOARD ====================
+    async function unlockAdmin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (!pin) return showToast("PIN enter karein!", true);
+      const btn = document.getElementById("unlockBtn");
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+        if (!data || !data.success) {
+          return showToast((data && data.error) || "Galat PIN!", true);
+        }
+        adminToken = data.token;
+        document.getElementById("pinGate").classList.add("hidden");
+        document.getElementById("adminDashboard").classList.remove("hidden");
+        await refreshAdminData(true);
+      } catch {
+        showToast("Server error!", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock Dashboard";
+      }
+    }
+
+    async function refreshAdminData(silent) {
+      if (!adminToken) return;
+      try {
+        const res = await fetch("/api/admin/students", {
+          headers: { "x-admin-token": adminToken }
+        });
+        const data = await res.json();
+        if (!data || !data.success) return showToast(data.error || "Failed to load", true);
+
+        adminStudents = data.students || [];
+        document.getElementById("storageWarning").classList.toggle("hidden", data.storage === "mongodb");
+        updateStats();
+        renderAdminTable();
+        if (!silent) showToast("Dashboard refreshed!", false);
+      } catch {
+        showToast("Refresh failed!", true);
+      }
+    }
+
+    function updateStats() {
+      const total = adminStudents.length;
+      const paid = adminStudents.filter(s => s.status === "Paid").length;
+      const verified = adminStudents.filter(s => s.verified).length;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statPaid").textContent = paid;
+      document.getElementById("statPending").textContent = total - paid;
+      document.getElementById("statVerified").textContent = verified;
+    }
+
+    function setFilter(filter, btnEl) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderAdminTable();
+    }
+
+    function getReceiptUrl(rollNo, download) {
+      return "/api/receipt/" + encodeURIComponent(rollNo) + "?token=" + encodeURIComponent(adminToken) + (download ? "&download=1" : "");
+    }
+
+    function renderAdminTable() {
+      const q = document.getElementById("adminSearch").value.toLowerCase().trim();
+      const tbody = document.getElementById("adminTableBody");
+
+      const list = adminStudents.filter(s => {
+        const match = s.name.toLowerCase().includes(q) || s.rollNo.toLowerCase().includes(q);
+        if (!match) return false;
+        if (currentFilter === "paid") return s.status === "Paid";
+        if (currentFilter === "pending") return s.status !== "Paid";
+        if (currentFilter === "unverified") return s.status === "Paid" && !s.verified;
+        return true;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:26px;">No matching students found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(s => {
+        const isPaid = s.status === "Paid";
+        const statusHtml = isPaid
+          ? '<span class="badge badge-paid">Paid</span>'
+          : '<span class="badge badge-pending">Pending</span>';
+
+        const safeRollAttr = escapeHtml(s.rollNo);
+        const dlUrl = getReceiptUrl(s.rollNo, true);
+
+        const actionsHtml = isPaid
+          ? '<div class="actions">' +
+              '<button class="btn btn-view" onclick="openPdfModal(\'' + safeRollAttr + '\')">&#128065; View</button>' +
+              '<a class="btn btn-dl" href="' + dlUrl + '" download>&#8681; Download</a>' +
+              '<label class="verify-toggle ' + (s.verified ? 'checked' : '') + '">' +
+                '<input type="checkbox" ' + (s.verified ? 'checked' : '') + ' onchange="handleVerify(\'' + safeRollAttr + '\', this.checked)" />' +
+                '<span>' + (s.verified ? 'Verified' : 'Verify') + '</span>' +
+              '</label>' +
+            '</div>'
+          : '<span style="color:#64748b; font-size:0.82rem;">Not submitted yet</span>';
+
+        return '<tr class="' + (s.verified ? 'row-verified' : '') + '">' +
+          '<td>' + escapeHtml(s.rollNo) + '</td>' +
+          '<td>' +
+            '<div class="student-name">' + escapeHtml(s.name) + '</div>' +
+            (s.submittedAt ? '<div class="sub-time">Submitted: ' + escapeHtml(s.submittedAt) + '</div>' : '') +
+          '</td>' +
+          '<td>' + statusHtml + '</td>' +
+          '<td>' + actionsHtml + '</td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    function openPdfModal(rollNo) {
+      const s = adminStudents.find(x => x.rollNo === rollNo);
+      if (!s) return;
+      activePreviewRoll = rollNo;
+      const viewUrl = getReceiptUrl(rollNo, false);
+      const dlUrl = getReceiptUrl(rollNo, true);
+
+      document.getElementById("modalTitle").textContent = s.rollNo + " — " + s.name;
+      document.getElementById("modalSub").textContent = "Submitted: " + (s.submittedAt || "N/A");
+      document.getElementById("modalNewTab").href = viewUrl;
+      document.getElementById("modalDownload").href = dlUrl;
+      document.getElementById("pdfFrame").src = viewUrl;
+
+      const vBtn = document.getElementById("modalVerifyBtn");
+      vBtn.textContent = s.verified ? "✓ Already Verified" : "✓ Mark Verified";
+      document.getElementById("pdfModal").classList.remove("hidden");
+    }
+
+    function closePdfModal() {
+      document.getElementById("pdfModal").classList.add("hidden");
+      document.getElementById("pdfFrame").src = "";
+      activePreviewRoll = null;
+    }
+
+    async function verifyFromModal() {
+      if (!activePreviewRoll) return;
+      await handleVerify(activePreviewRoll, true);
+      document.getElementById("modalVerifyBtn").textContent = "✓ Already Verified";
+    }
+
+    async function handleVerify(rollNo, verified) {
+      const s = adminStudents.find(x => x.rollNo === rollNo);
+      if (s) s.verified = verified;
+      updateStats();
+      renderAdminTable();
+
+      try {
+        const res = await fetch("/api/admin/verify/" + encodeURIComponent(rollNo), {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-token": adminToken
+          },
+          body: JSON.stringify({ verified })
+        });
+        const data = await res.json();
+        if (!data || !data.success) throw new Error();
+        showToast(verified ? "Cross-Verified saved!" : "Verification removed", false);
+      } catch {
+        if (s) s.verified = !verified;
+        updateStats();
+        renderAdminTable();
+        showToast("Verify save nahi hua!", true);
+      }
+    }
+
+    // Bulk Import Modal
+    function openImportModal() {
+      document.getElementById("importModal").classList.remove("hidden");
+    }
+    function closeImportModal() {
+      document.getElementById("importModal").classList.add("hidden");
+    }
+
+    async function submitImport() {
+      const rawText = document.getElementById("importText").value.trim();
+      const replaceAll = document.getElementById("replaceAllCheck").checked;
+      if (!rawText) return showToast("Pehle student names paste karo!", true);
+
+      const btn = document.getElementById("importSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "Importing...";
+
+      try {
+        const res = await fetch("/api/admin/import", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-token": adminToken
+          },
+          body: JSON.stringify({ rawText, replaceAll })
+        });
+        const data = await res.json();
+        if (!data || !data.success) return showToast((data && data.error) || "Import failed", true);
+        showToast(data.message, false);
+        document.getElementById("importText").value = "";
+        closeImportModal();
+        await refreshAdminData(true);
+      } catch {
+        showToast("Network error during import.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Student List";
+      }
+    }
+
+    // Export Excel-ready CSV with clickable View & Download URLs
+    function exportCSV() {
+      const origin = window.location.origin;
+      const csvEscape = v => '"' + String(v || "").replace(/"/g, '""') + '"';
+      const rows = [["Roll No", "Student Name", "Status", "Submitted At", "Cross-Verified", "View PDF Link", "Download PDF Link"]];
+
+      adminStudents.forEach(s => {
+        const isPaid = s.status === "Paid";
+        rows.push([
+          s.rollNo,
+          s.name,
+          s.status,
+          s.submittedAt,
+          s.verified ? "Verified" : "Pending",
+          isPaid ? origin + getReceiptUrl(s.rollNo, false) : "",
+          isPaid ? origin + getReceiptUrl(s.rollNo, true) : ""
+        ]);
+      });
+
+      const csv = "\uFEFF" + rows.map(r => r.map(csvEscape).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Final_Payment_Verification_69_Students.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Init
+    loadStudentList();
+    if (new URLSearchParams(window.location.search).get("mode") === "admin") {
+      switchTab("admin");
+    }
+  </script>
+</body>
+</html>
